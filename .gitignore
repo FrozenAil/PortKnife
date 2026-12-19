@@ -1,0 +1,17 @@
+# Binaries
+portknife
+portknife.exe
+dist/
+bin/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Test & coverage
+*.test
+coverage.out
+coverage.html
