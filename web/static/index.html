@@ -1,17 +1,218 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="connecting">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PortKnife</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b0e14; color: #e6edf3; padding: 2rem; }
-    code { background: #161b22; padding: 2px 6px; border-radius: 4px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090b0f">
+  <title>PortKnife · Surgical Port &amp; Process Console</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090b0f'/%3E%3Cpath d='M7 23.5L20.5 10a2.6 2.6 0 0 1 3.7 3.7L10.7 27.2z' fill='none' stroke='%2310b981' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='9.5' cy='9.5' r='3' fill='none' stroke='%2306b6d4' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>PortKnife v0.1.0</h1>
-  <p>Core engine is running. Placeholder UI — full topology dashboard will be embedded here.</p>
-  <p>API endpoints: <code>/api/health</code>, <code>/api/snapshot</code>, <code>/api/events</code>, <code>/api/locks?path=...</code></p>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============================== PULSE BAR ============================== -->
+  <header class="pulse" role="banner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" class="bm-frame"/>
+        <path d="M7 23.5L20.5 10a2.6 2.6 0 0 1 3.7 3.7L10.7 27.2" class="bm-blade"/>
+        <path d="M9.2 21.3l2.2 2.2" class="bm-edge"/>
+        <circle cx="9.5" cy="9.5" r="3" class="bm-port"/>
+        <path d="M9.5 4.5v2 M4.5 9.5h2" class="bm-tick"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">Port<b>Knife</b></div>
+        <div class="brand-sub" id="brandSub">surgical port &amp; process console</div>
+      </div>
+    </div>
+
+    <div class="host" id="host" aria-label="Host">
+      <span class="chip chip-host" id="hostOs" title="Operating system / architecture">—</span>
+      <span class="chip chip-host" id="hostName" title="Hostname">—</span>
+    </div>
+
+    <div class="metrics" id="metrics">
+      <button class="metric m-ports" data-goto="ports" title="Open Port Surgery Table">
+        <span class="m-label">Active Ports</span>
+        <span class="m-value" id="mPorts">—</span>
+        <span class="m-sub" id="mPortsSub">tcp — · udp —</span>
+        <span class="m-spark" id="mPortsSpark"></span>
+      </button>
+      <button class="metric m-orphans" data-goto="orphans" title="Open Orphan &amp; Ghost Sweep">
+        <span class="m-label">Orphan Processes</span>
+        <span class="m-value" id="mOrphans">—</span>
+        <span class="m-sub" id="mOrphansSub">— reclaimable</span>
+        <span class="m-spark" id="mOrphansSpark"></span>
+      </button>
+      <button class="metric m-docker" data-goto="topology" data-filter="docker" title="Show Docker in topology">
+        <span class="m-label">Docker Containers</span>
+        <span class="m-value" id="mDocker">—</span>
+        <span class="m-sub" id="mDockerSub">containers w/ ports</span>
+      </button>
+      <button class="metric m-git" data-goto="topology" data-filter="all" title="Show topology">
+        <span class="m-label">Git Repos</span>
+        <span class="m-value" id="mGit">—</span>
+        <span class="m-sub" id="mGitSub">with live processes</span>
+      </button>
+    </div>
+
+    <div class="pulse-right">
+      <div class="conn" id="conn" role="status" aria-live="polite" title="Connection state">
+        <span class="conn-dot"></span><span class="conn-label" id="connLabel">CONNECTING</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="Refresh snapshot (R)" aria-label="Refresh snapshot"></button>
+      <label class="search" for="search">
+        <span class="search-ico"></span>
+        <input id="search" type="search" placeholder="Search port, pid, process, repo…" autocomplete="off" spellcheck="false" aria-label="Global search">
+        <span class="search-count" id="searchCount"></span>
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+      </label>
+    </div>
+  </header>
+
+  <!-- ================================ TABS ================================ -->
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" data-view="topology"><span class="tab-no">01</span><span class="tab-ico" data-icon="graph"></span>Causal Topology<span class="tab-count" id="tcTopo"></span></button>
+    <button class="tab" role="tab" data-view="ports"><span class="tab-no">02</span><span class="tab-ico" data-icon="table"></span>Port Surgery<span class="tab-count" id="tcPorts"></span></button>
+    <button class="tab" role="tab" data-view="locks"><span class="tab-no">03</span><span class="tab-ico" data-icon="lock"></span>File Lock Surgeon<span class="tab-count" id="tcLocks"></span></button>
+    <button class="tab" role="tab" data-view="orphans"><span class="tab-no">04</span><span class="tab-ico" data-icon="ghost"></span>Orphan &amp; Ghost Sweep<span class="tab-count warn" id="tcOrphans"></span></button>
+    <div class="tabs-fill"></div>
+    <div class="filters" id="filters" role="radiogroup" aria-label="Category filter">
+      <button class="seg" data-filter="all" role="radio">All</button>
+      <button class="seg" data-filter="web" role="radio">Web</button>
+      <button class="seg" data-filter="db" role="radio">DB</button>
+      <button class="seg" data-filter="orphans" role="radio">Orphans</button>
+      <button class="seg" data-filter="docker" role="radio">Docker</button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- ======================= VIEW 1 · TOPOLOGY ======================= -->
+    <section class="view view-topology" id="view-topology" role="tabpanel" aria-label="Causal topology">
+      <div class="topo" id="topo">
+        <div class="topo-empty"><div class="empty-glyph" data-icon="graph"></div><div>No nodes match this filter</div><small>Try <b>All</b> or clear the search</small></div>
+      </div>
+      <div class="topo-hud topo-hud-tl">
+        <div class="hud-title">Causal Topology</div>
+        <div class="hud-sub" id="topoStats">—</div>
+      </div>
+      <div class="topo-hud topo-hud-tr zoom" role="group" aria-label="Zoom">
+        <button class="icon-btn" id="zOut" title="Zoom out (−)" aria-label="Zoom out"></button>
+        <span class="zoom-val" id="zVal">100%</span>
+        <button class="icon-btn" id="zIn" title="Zoom in (+)" aria-label="Zoom in"></button>
+        <span class="sep"></span>
+        <button class="icon-btn" id="zFit" title="Fit to screen (F)" aria-label="Fit"></button>
+        <button class="icon-btn" id="zReset" title="Reset layout" aria-label="Reset layout"></button>
+      </div>
+      <div class="topo-hud topo-hud-bl legend" aria-label="Legend">
+        <span class="lg lg-ide"><i></i>IDE</span>
+        <span class="lg lg-terminal"><i></i>Terminal / Shell</span>
+        <span class="lg lg-docker"><i></i>Docker</span>
+        <span class="lg lg-process"><i></i>Process</span>
+        <span class="lg lg-orphan"><i></i>Orphan</span>
+        <span class="lg lg-port"><i></i>Port</span>
+        <span class="lg lg-repo"><i></i>Repo</span>
+        <span class="lg lg-service"><i></i>Service</span>
+        <span class="lg-sep"></span>
+        <span class="lg-edge e-spawn">spawned</span>
+        <span class="lg-edge e-flow">listens / connects</span>
+        <span class="lg-edge e-adopt">adopted</span>
+      </div>
+      <div class="topo-hud topo-hud-br hint">scroll <b>zoom</b> · drag <b>pan / move</b> · click <b>inspect</b> · dbl-click <b>fit</b></div>
+    </section>
+
+    <!-- ======================= VIEW 2 · PORT TABLE ======================= -->
+    <section class="view view-ports" id="view-ports" role="tabpanel" aria-label="Port surgery table" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Port Surgery Table</h2>
+          <p class="muted" id="portsSub">—</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ptable" id="ptable">
+          <thead>
+            <tr>
+              <th data-sort="port" class="num">Port / Proto</th>
+              <th data-sort="process">Process · PID</th>
+              <th data-sort="origin">Causal Origin</th>
+              <th data-sort="repo">Git Repo · Branch</th>
+              <th data-sort="mem" class="num">Memory</th>
+              <th data-sort="cpu" class="num">CPU</th>
+              <th data-sort="uptime" class="num">Uptime</th>
+              <th class="act-col">Surgery</th>
+            </tr>
+          </thead>
+          <tbody id="ptbody"></tbody>
+        </table>
+        <div class="table-empty" id="ptEmpty" hidden>No listening ports match.</div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 3 · LOCKS ======================= -->
+    <section class="view view-locks" id="view-locks" role="tabpanel" aria-label="File lock surgeon" hidden>
+      <div class="view-head">
+        <div>
+          <h2>File Lock Surgeon</h2>
+          <p class="muted">Find every process holding a handle on a file or directory — then release it safely.</p>
+        </div>
+      </div>
+      <form class="lock-form" id="lockForm" autocomplete="off">
+        <div class="lock-input">
+          <span class="lock-ico" data-icon="lock"></span>
+          <input id="lockPath" type="text" placeholder="/absolute/or/relative/path  ·  e.g. .git/index.lock" spellcheck="false" aria-label="Path to inspect">
+          <button class="btn btn-primary" id="lockScan" type="submit"><span data-icon="search"></span>Scan holders</button>
+        </div>
+        <div class="chips" id="lockChips">
+          <span class="chips-label">common pain:</span>
+          <button type="button" class="chip chip-btn" data-path=".git/index.lock">.git/index.lock</button>
+          <button type="button" class="chip chip-btn" data-path="node_modules">node_modules</button>
+          <button type="button" class="chip chip-btn" data-path="./dev.sqlite">./dev.sqlite</button>
+        </div>
+      </form>
+      <div id="lockResult" class="lock-result" aria-live="polite"></div>
+    </section>
+
+    <!-- ======================= VIEW 4 · ORPHANS ======================= -->
+    <section class="view view-orphans" id="view-orphans" role="tabpanel" aria-label="Orphan and ghost sweep" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Orphan &amp; Ghost Sweep</h2>
+          <p class="muted">Processes that outlived their parent terminal — leaked test runners, idle daemons, headless browsers.</p>
+        </div>
+        <div class="sweep-bar">
+          <label class="check"><input type="checkbox" id="orphAll"><span></span>Select all</label>
+          <div class="sweep-meter"><span class="muted">selected</span> <b id="orphSelMB">0 MB</b> <span class="muted">/</span> <span id="orphTotMB">0 MB</span></div>
+          <button class="btn btn-danger" id="sweepBtn" data-act="sweep" data-key="sweep" data-label="Sweep Selected Orphans" disabled>Sweep Selected Orphans</button>
+        </div>
+      </div>
+      <div class="sweep-result" id="sweepResult" hidden></div>
+      <div class="orphan-grid" id="orphGrid"></div>
+    </section>
+  </main>
+
+  <!-- ======================= SURGICAL INSPECTOR DRAWER ======================= -->
+  <aside class="drawer" id="drawer" aria-label="Surgical inspector" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-kicker">Surgical Inspector</span>
+      <button class="icon-btn" id="drawerClose" title="Close (Esc)" aria-label="Close inspector"></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <footer class="statusbar">
+    <span class="sb-item" id="sbMode">—</span>
+    <span class="sb-item" id="sbTick">last snapshot —</span>
+    <span class="sb-item" id="sbLatency"></span>
+    <span class="sb-fill"></span>
+    <span class="sb-item sb-keys"><kbd>/</kbd> search <kbd>1</kbd>–<kbd>4</kbd> views <kbd>F</kbd> fit <kbd>R</kbd> refresh <kbd>Esc</kbd> close</span>
+    <span class="sb-item" id="sbVersion">—</span>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
