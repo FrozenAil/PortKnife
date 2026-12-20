@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/portknife/portknife/internal/cli"
+	"github.com/FrozenAil/PortKnife/internal/cli"
 )
 
 func main() {

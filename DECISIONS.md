@@ -11,7 +11,7 @@ This document records autonomous architectural and engineering decisions made du
 - **Alternatives Considered**: Rust (strong systems ergonomics, but Windows/Linux cross-compilation from macOS requires additional linkers/SDKs and slower iteration for v0.1).
 
 ## ADR-002: Repository & CLI Naming
-- **Decision**: CLI command `portknife`, Go module `github.com/portknife/portknife`, local repo `/Users/frozen/Agent/PortKnife`.
+- **Decision**: CLI command `portknife`, Go module `github.com/FrozenAil/PortKnife`, local repo `/Users/frozen/Agent/PortKnife`.
 - **Owner Review Note**: Before publishing to GitHub, owner may update the module path (`github.com/<owner>/portknife`) and create the remote repo. No external push is performed until owner approves.
 
 ## ADR-003: Cross-Platform OS Collector Strategy & Privilege Degradation

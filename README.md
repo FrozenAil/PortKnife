@@ -44,7 +44,7 @@ Most port killers are thin wrappers around `lsof + kill -9`. They tell you *whic
 ### Build from Source (Go 1.24+)
 
 ```bash
-git clone https://github.com/portknife/portknife.git
+git clone https://github.com/FrozenAil/PortKnife.git
 cd portknife
 go build -o portknife ./cmd/portknife
 ```

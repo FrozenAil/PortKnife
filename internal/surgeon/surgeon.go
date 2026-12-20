@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/portknife/portknife/internal/collector"
-	"github.com/portknife/portknife/internal/model"
+	"github.com/FrozenAil/PortKnife/internal/collector"
+	"github.com/FrozenAil/PortKnife/internal/model"
 )
 
 // Surgeon performs safe process termination, restart, and orphan sweeping.

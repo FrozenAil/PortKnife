@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/portknife/portknife/internal/model"
+	"github.com/FrozenAil/PortKnife/internal/model"
 )
 
 // RawSocket is a platform-neutral listening socket record before enrichment.

@@ -1,3 +1,3 @@
-module github.com/portknife/portknife
+module github.com/FrozenAil/PortKnife
 
 go 1.24

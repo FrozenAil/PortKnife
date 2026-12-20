@@ -16,10 +16,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/portknife/portknife/internal/collector"
-	"github.com/portknife/portknife/internal/model"
-	"github.com/portknife/portknife/internal/server"
-	"github.com/portknife/portknife/internal/surgeon"
+	"github.com/FrozenAil/PortKnife/internal/collector"
+	"github.com/FrozenAil/PortKnife/internal/model"
+	"github.com/FrozenAil/PortKnife/internal/server"
+	"github.com/FrozenAil/PortKnife/internal/surgeon"
 )
 
 // ANSI color codes (disabled when stdout is not a terminal or NO_COLOR is set).

@@ -44,7 +44,7 @@
 ### 从源码构建（需要 Go 1.24+）
 
 ```bash
-git clone https://github.com/portknife/portknife.git
+git clone https://github.com/FrozenAil/PortKnife.git
 cd portknife
 go build -o portknife ./cmd/portknife
 ```

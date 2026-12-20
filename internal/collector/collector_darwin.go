@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/portknife/portknife/internal/model"
+	"github.com/FrozenAil/PortKnife/internal/model"
 )
 
 type darwinCollector struct{}

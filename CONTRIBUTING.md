@@ -7,7 +7,7 @@ Thank you for your interest in contributing to **PortKnife**!
 1. Install **Go 1.24+**.
 2. Clone the repository:
    ```bash
-   git clone https://github.com/portknife/portknife.git
+   git clone https://github.com/FrozenAil/PortKnife.git
    cd portknife
    ```
 3. Run tests:

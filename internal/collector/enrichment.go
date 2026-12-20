@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/portknife/portknife/internal/model"
+	"github.com/FrozenAil/PortKnife/internal/model"
 )
 
 // knownServices maps well-known local service ports to human-readable labels.
